@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیکتیر</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@700;900&display=swap');
+:root{--mx:50%;--my:50%;--rx:0deg;--ry:0deg}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+ display:grid;place-items:center;isolation:isolate;
+ background:
+  radial-gradient(circle at var(--mx) var(--my),#ffcf6b35 0 2px,transparent 22%),
+  radial-gradient(ellipse at 18% 20%,#ff4d8d38,transparent 32%),
+  radial-gradient(ellipse at 82% 78%,#6c63ff48,transparent 34%),
+  linear-gradient(135deg,#130d2b,#17143e 48%,#071b32);
+ font-family:'Vazirmatn',Tahoma,sans-serif;
+ cursor:crosshair;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.glow{
+ position:fixed;width:340px;height:340px;border-radius:50%;
+ left:var(--mx);top:var(--my);transform:translate(-50%,-50%);
+ background:radial-gradient(circle,#ffb7d52a,transparent 68%);
+ pointer-events:none;z-index:-1;transition:left .12s,top .12s
+}
+.stage{perspective:1100px;padding:3rem;position:relative}
+.word{
+ position:relative;display:inline-block;
+ font-family:'Lalezar','Vazirmatn',Tahoma,sans-serif;
+ font-size:clamp(5.2rem,19vw,15rem);line-height:1.25;
+ color:#fff8e9;letter-spacing:0;
+ transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(35px);
+ transform-style:preserve-3d;
+ text-shadow:
+  0 2px 0 #ffe0a1,0 4px 0 #f5a84f,0 6px 0 #d87547,
+  0 8px 0 #a94b65,0 10px 0 #633d85,0 12px 0 #332c69,
+  0 18px 25px #0009,0 0 24px #ff9cbd99;
+ filter:drop-shadow(0 0 25px #ff86bd55);
+ transition:transform .12s ease-out;
+ animation:bob 4s ease-in-out infinite;
+ user-select:none;
+}
+.word:before{
+ content:"سیکتیر";position:absolute;inset:0;color:#ff9bc4;
+ transform:translateZ(-26px) translate(8px,12px);
+ filter:blur(1px);opacity:.55;z-index:-1
+}
+.word:after{
+ content:"";position:absolute;left:8%;right:8%;bottom:-20%;height:18%;
+ border-radius:50%;background:#ff69a8;filter:blur(34px);
+ opacity:.34;transform:translateZ(-45px) rotateX(65deg);z-index:-2
+}
+.sparkle{
+ position:absolute;font-size:clamp(1.3rem,3vw,2.5rem);
+ animation:twinkle 2s ease-in-out infinite;
+ filter:drop-shadow(0 0 10px #ffd36e)
+}
+.s1{top:2%;right:-12%;animation-delay:.2s}
+.s2{bottom:4%;left:-12%;animation-delay:1s}
+.s3{top:-16%;left:25%;animation-delay:.6s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes twinkle{0%,100%{transform:scale(.75) rotate(-12deg);opacity:.55}50%{transform:scale(1.2) rotate(15deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas><div class="glow"></div>
+<main class="stage">
+ <span class="sparkle s1">✨</span><span class="sparkle s2">💫</span><span class="sparkle s3">⭐</span>
+ <div class="word" id="word">سیکتیر</div>
+</main>
+<script>
+const root=document.documentElement, word=document.getElementById('word');
+let px=innerWidth/2,py=innerHeight/2;
+addEventListener('pointermove',e=>{
+ px=e.clientX;py=e.clientY;
+ root.style.setProperty('--mx',px+'px');root.style.setProperty('--my',py+'px');
+ const x=(px/innerWidth-.5),y=(py/innerHeight-.5);
+ root.style.setProperty('--ry',(x*24)+'deg');
+ root.style.setProperty('--rx',(-y*18)+'deg');
+});
+addEventListener('pointerleave',()=>{
+ root.style.setProperty('--rx','0deg');root.style.setProperty('--ry','0deg');
+});
+const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');
+let dots=[];
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',resize);resize();
+for(let i=0;i<85;i++)dots.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.5,v:.2+Math.random()*.65,a:Math.random()*6.28});
+function draw(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ for(const d of dots){
+  d.y-=d.v;d.x+=Math.sin(d.a+=.008)*.22;
+  if(d.y<-5){d.y=innerHeight+5;d.x=Math.random()*innerWidth}
+  const near=Math.hypot(d.x-px,d.y-py)<115;
+  ctx.beginPath();ctx.arc(d.x,d.y,d.r+(near?1:0),0,Math.PI*2);
+  ctx.fillStyle=near?'rgba(255,211,110,.9)':'rgba(190,204,255,.48)';ctx.fill();
+ }
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
